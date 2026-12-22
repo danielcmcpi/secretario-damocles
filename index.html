@@ -376,7 +376,7 @@
         <p>Prof. Dr. Daniel César — UESPI / UAPI / PARFOR / PPGSC / Nexosfera</p>
       </div>
       <div class="header-actions">
-        <button id="btnInstall" class="icon-btn" style="display:none;">Instalar</button>
+        <button id="btnInstall" class="icon-btn" style="display:none;">Instalar App</button>
         <button id="btnLock" class="icon-btn" title="Bloquear Cofre" onclick="bloquearCofre()">🔒</button>
         <button id="btnTheme" class="icon-btn" title="Alternar tema">Tema</button>
       </div>
@@ -388,20 +388,33 @@
   </header>
 
   <main>
+    <!-- VIEW 1: INÍCIO (5 FRENTES + LEMBRETES DO DIA) -->
     <section id="view-home" class="view active">
       <div class="kpi-grid">
         <div class="kpi-card" onclick="goView('curadoria')">
           <div class="kpi-num" id="kpiVermelho" style="color:var(--red)">0</div>
-          <div class="kpi-label">Alertas Vermelhos</div>
+          <div class="kpi-label">Encaminhar p/ E-mail</div>
         </div>
         <div class="kpi-card" onclick="goView('curadoria')">
           <div class="kpi-num" id="kpiAmarelo" style="color:var(--yellow)">0</div>
           <div class="kpi-label">Fila de Curadoria</div>
         </div>
         <div class="kpi-card" onclick="goView('agenda')">
-          <div class="kpi-num" id="kpiTarefas" style="color:var(--primary)">0</div>
-          <div class="kpi-label">Tarefas Pendentes</div>
+          <div class="kpi-num" id="kpiLembretes" style="color:var(--primary)">0</div>
+          <div class="kpi-label">Lembretes do Dia</div>
         </div>
+      </div>
+
+      <div class="section-title">
+        <span>🔔 Meus Lembretes do Dia</span>
+      </div>
+      <div class="card">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+          <input type="time" id="lembHora" style="width:115px;margin:0;" title="Horário opcional" />
+          <input type="text" id="lembTexto" placeholder="Escreva um lembrete rápido para hoje..." style="flex:1;min-width:180px;margin:0;" />
+          <button class="btn btn-primary" onclick="adicionarLembrete()">+ Salvar</button>
+        </div>
+        <div id="lembretesLista"></div>
       </div>
 
       <div class="section-title">
@@ -410,7 +423,7 @@
       <div class="frentes-grid" id="frentesGrid"></div>
 
       <div class="section-title">
-        <span>Prioridades do Dia</span>
+        <span>Prioridades das Frentes</span>
         <button class="btn btn-outline btn-sm" onclick="goView('agenda')">Ver Agenda 2027</button>
       </div>
       <div class="card" id="homeTodayCard"></div>
@@ -506,7 +519,7 @@
             <label>Semáforo</label>
             <select id="curSemaforo">
               <option value="amarelo">Amarelo (Curadoria)</option>
-              <option value="vermelho">Vermelho (Transbordo Urgente)</option>
+              <option value="vermelho">Vermelho (Direcionar p/ E-mail)</option>
             </select>
           </div>
         </div>
@@ -521,8 +534,18 @@
     <section id="view-base" class="view">
       <div class="section-title">
         <span>Base Normativa UESPI (Respostas Rápidas)</span>
-        <button class="btn btn-outline btn-sm" onclick="exportarBaseJSON()">Exportar JSON</button>
+        <div style="display:flex;gap:6px;">
+          <button class="btn btn-primary btn-sm" onclick="recarregarBaseNuvem()">↻ Atualizar da Nuvem</button>
+          <button class="btn btn-outline btn-sm" onclick="exportarBaseJSON()">Exportar JSON</button>
+        </div>
       </div>
+
+      <div class="card">
+        <div class="card-title" style="margin-bottom:6px;">Atualizar Base de Dados com Novo Arquivo (.json)</div>
+        <p class="card-sub" style="margin-bottom:8px;">Suba um arquivo <code>base_conhecimento.json</code> atualizado diretamente pelo celular/PC para renovar todas as normas, horários e comandos do Dâmocles.</p>
+        <input type="file" id="importBaseFile" accept=".json,application/json" onchange="importarBaseArquivo(event)" style="margin-bottom:0;" />
+      </div>
+
       <input type="search" id="buscaBase" placeholder="Buscar por palavra-chave: TCC, estágio, AACC, falta, monitoria, reintegração..." oninput="renderBase()" />
       <div id="normativasLista"></div>
 
@@ -533,22 +556,24 @@
       <div class="card" id="horariosBox"></div>
 
       <div class="card">
-        <div class="card-title" style="margin-bottom:8px;">Adicionar Nova Norma / Edital à Base</div>
+        <div class="card-title" style="margin-bottom:8px;">Alimentar Nova Norma / Edital na Base</div>
         <label>Título</label>
         <input type="text" id="novaNormaTitulo" placeholder="Ex: Edital PIBIC 2027" />
         <label>Fonte / Resolução</label>
         <input type="text" id="novaNormaFonte" placeholder="Ex: Edital PROP 01/2027" />
+        <label>Palavras-chave (separadas por vírgula)</label>
+        <input type="text" id="novaNormaTags" placeholder="Ex: pibic, bolsa, pesquisa, edital" />
         <label>Resposta Pronta para WhatsApp</label>
         <textarea id="novaNormaResp" rows="3" placeholder="Texto objetivo que o Dâmocles deve enviar..."></textarea>
-        <button class="btn btn-green" onclick="adicionarNorma()">+ Adicionar à Base</button>
+        <button class="btn btn-green" onclick="adicionarNorma()">+ Salvar na Base de Dados</button>
       </div>
     </section>
 
     <section id="view-config" class="view">
-      <div class="section-title"><span>Conexão WhatsApp, E-mail e Cofre Seguro</span></div>
+      <div class="section-title"><span>E-mail de Transbordo (Alerta Vermelho) & Conexão Google</span></div>
       <div class="card">
-        <label>Seu WhatsApp Pessoal (salvo criptografado no cofre — somente números com DDI 55)</label>
-        <input type="text" id="cfgWhatsapp" placeholder="Ex: 5586999999999" />
+        <label>E-mail Oficial para Alerta Vermelho (quando o Dâmocles não puder ajudar)</label>
+        <input type="email" id="cfgEmailTransbordo" placeholder="danielcesar@frn.uespi.br" />
 
         <label>URL do Web App (Google Apps Script — Gmail Institucional e Agenda)</label>
         <input type="url" id="cfgAppsScriptUrl" placeholder="https://script.google.com/macros/s/.../exec" />
@@ -564,12 +589,24 @@
       </div>
 
       <div class="section-title">
-        <span>Prompt do Sistema (com Blindagem Anti-Prompt Injection)</span>
+        <span>🧠 Atualizar Comandos do Dâmocles (Alimente pelo App)</span>
+      </div>
+      <div class="card">
+        <p class="card-sub" style="margin-bottom:8px;">Adicione novas ordens, regras de atendimento ou avisos temporários. Eles entram automaticamente no Prompt do Sistema e no JSON da base.</p>
+        <div style="display:flex;gap:8px;margin-bottom:10px;">
+          <input type="text" id="novoComandoInput" placeholder="Ex: Avisar alunos que estarei em congresso de 10 a 12/04" style="margin:0;" />
+          <button class="btn btn-primary" onclick="adicionarComando()">+ Comando</button>
+        </div>
+        <div id="comandosLista"></div>
+      </div>
+
+      <div class="section-title">
+        <span>Prompt do Sistema (Atualizado com seus Comandos)</span>
         <button class="btn btn-green btn-sm" onclick="copiarPromptBot()">Copiar Prompt</button>
       </div>
       <div class="card">
         <pre class="prompt-box" id="promptBotBox"></pre>
-        <p class="card-sub">Use este prompt junto com o arquivo <strong>base_conhecimento.json</strong> no n8n ou WhatsApp Cloud API.</p>
+        <p class="card-sub">No celular (Chrome/Android ou Safari/iPhone): use <strong>Instalar App</strong> ou <em>Adicionar à Tela Inicial</em> para usar como aplicativo nativo.</p>
       </div>
     </section>
   </main>
@@ -585,7 +622,8 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const FALLBACK_DATA = {"meta": {"versao": "2.0.0-seguro", "atualizado_em": "2026-12-22", "titular": "Prof. Dr. Daniel César Menêses de Carvalho", "instituicao": "Universidade Estadual do Piauí (UESPI)", "campus": "Campus Heróis do Jenipapo - Campo Maior", "frentes": [{"id": "geografia", "nome": "Geografia (Campo Maior)", "modo": "autonomo_com_base", "descricao": "Coordenação do Curso de Licenciatura em Geografia e docência na graduação."}, {"id": "uapi", "nome": "UAPI", "modo": "triagem_executiva", "descricao": "Universidade Aberta do Piauí - gestão pedagógica e coordenação adjunta."}, {"id": "parfor", "nome": "PARFOR", "modo": "triagem_executiva", "descricao": "Coordenação de Geografia no Programa Nacional de Formação de Professores."}, {"id": "mestrado", "nome": "Mestrado (PPGSC)", "modo": "triagem_executiva", "descricao": "Programa de Pós-Graduação Interdisciplinar em Sociedade e Cultura."}, {"id": "nexosfera", "nome": "Revista Nexosfera", "modo": "triagem_executiva", "descricao": "Editoria-chefe do periódico multidisciplinar Revista Nexosfera (ISSN 3086-4534)."}], "mensagem_triagem_padrao": "Olá! Sou Dâmocles, secretário virtual do Prof. Daniel César. Para agilizar seu atendimento, informe seu nome completo e qual frente refere-se ao seu contato:\n1) Geografia (Campo Maior)\n2) UAPI\n3) PARFOR\n4) Mestrado (PPGSC)\n5) Revista Nexosfera\nSe puder, já resuma sua dúvida ou demanda.", "nome_secretario": "Dâmocles"}, "aulas_fixas_2027_1": [{"dia": "Terça-feira", "dia_semana_num": 2, "inicio": "08:00", "fim": "12:00", "disciplina": "Cartografia", "bloco": "Bloco I", "turno": "Manhã", "local": "UESPI - Campus Heróis do Jenipapo (Campo Maior)"}, {"dia": "Terça-feira", "dia_semana_num": 2, "inicio": "14:00", "fim": "18:00", "disciplina": "Prática de Pesquisa", "bloco": "Bloco VII", "turno": "Tarde", "local": "UESPI - Campus Heróis do Jenipapo (Campo Maior)"}], "quadro_horarios_geografia_2027_1": [{"bloco": "Bloco I", "turno": "Manhã (08h00 às 12h00)", "dias": {"Segunda": "Epistemologia da Geografia - Prof. Dr. Erivaldo", "Terça": "Cartografia - Prof. Dr. Daniel César", "Quarta": "Língua Portuguesa - Profa. Aurea", "Quinta": "Filosofia da Educação - Profa. Dra. Maria Zenaide", "Sexta": "Sociologia da Educação - Profa. Dra. Maria Zenaide", "Sábado": "Prática Pedagógica I - Profa. Ma. Cíntia Lins"}}, {"bloco": "Bloco IV", "turno": "Manhã (08h00 às 12h00)", "dias": {"Segunda": "Geografia Regional - Prof. Dr. Lineu Paz", "Terça": "Elementos de Pedologia - A Definir", "Quarta": "Geografia Agrária - A Definir", "Quinta": "Prática Pedagógica IV - Prof. Dr. Castelo", "Sexta": "Geografia Urbana - Prof. Dr. Castelo", "Sábado": "Didática - Prof. Carlos"}}, {"bloco": "Bloco VI", "turno": "Tarde (14h00 às 18h00)", "dias": {"Segunda": "Iniciação à Pesquisa em Geografia - Prof. Dr. Erivaldo", "Terça": "Libras - Profa. Telma", "Quarta": "Geografia do Brasil - Profa. Dra. Simone", "Quinta": "Metodologia do Ensino de Geografia - Prof. Dr. Lineu Paz", "Sexta": "Biogeografia - A Definir", "Sábado": "Prática Pedagógica VI - Profa. Dra. Simone"}}, {"bloco": "Bloco VII", "turno": "Tarde (14h00 às 18h00)", "dias": {"Segunda": "Geografia do Piauí - Profa. Dra. Simone", "Terça": "Prática de Pesquisa - Prof. Dr. Daniel César", "Quarta": "Estágio Curricular Supervisionado I - Prof. Dr. Lineu Paz", "Quinta": "Geografia do Nordeste - Prof. Dr. Castelo", "Sexta": "Educação e Tecnologias Contemporâneas - Prof. Carlos", "Sábado": "Sem aula registrada"}}, {"bloco": "Bloco VIII", "turno": "Manhã (08h00 às 12h00)", "dias": {"Segunda": "Tópicos Especiais - Profa. Ma. Cíntia Lins", "Terça": "Trabalho de Conclusão de Curso (TCC) - Prof. Dr. Erivaldo", "Quarta": "Planejamento e Gestão Ambiental - Prof. Dr. Castelo", "Quinta": "Estágio Curricular Supervisionado II - Profa. Ma. Cíntia Lins", "Sexta": "Estágio Curricular Supervisionado II - Profa. Ma. Cíntia Lins", "Sábado": "Sem aula registrada"}}], "calendario_2027": [{"data": "2027-01-04", "periodo": "04 a 06/01/2027", "titulo": "Oferta de disciplinas do PEC 2026.3 no SIGAA (Coordenadores)", "frente": "geografia", "categoria": "Coordenação", "semaforo": "vermelho"}, {"data": "2027-01-04", "periodo": "04 a 15/01/2027", "titulo": "Solicitação de Reintegração para 2027.1 (protocoloacademico@preg.uespi.br)", "frente": "geografia", "categoria": "Discentes", "semaforo": "verde"}, {"data": "2027-01-07", "periodo": "07 a 09/01/2027", "titulo": "Matrícula do PEC 2026.3", "frente": "geografia", "categoria": "Discentes", "semaforo": "verde"}, {"data": "2027-01-11", "periodo": "11/01/2027", "titulo": "Início das aulas do PEC 2026.3", "frente": "geografia", "categoria": "Acadêmico", "semaforo": "verde"}, {"data": "2027-01-18", "periodo": "18 a 30/01/2027", "titulo": "Solicitação de Matrícula Curricular de veteranos para 2027.1 via SIGAA", "frente": "geografia", "categoria": "Discentes", "semaforo": "verde"}, {"data": "2027-02-17", "periodo": "17/02/2027", "titulo": "Término das aulas do PEC 2026.3", "frente": "geografia", "categoria": "Acadêmico", "semaforo": "verde"}, {"data": "2027-02-18", "periodo": "18 a 22/02/2027", "titulo": "Fechamento e processamento de diários do PEC 2026.3 (Docentes/Coordenação)", "frente": "geografia", "categoria": "Coordenação", "semaforo": "amarelo"}, {"data": "2027-02-19", "periodo": "19/02/2027", "titulo": "Lançamento do Edital de Monitoria 2027.1", "frente": "geografia", "categoria": "Editais", "semaforo": "verde"}, {"data": "2027-02-22", "periodo": "22 a 27/02/2027", "titulo": "Análise, resultado e matrícula de pedidos de reintegração 2027.1", "frente": "geografia", "categoria": "Coordenação", "semaforo": "amarelo"}, {"data": "2027-03-01", "periodo": "01 e 02/03/2027", "titulo": "Planejamento Pedagógico Docente 2027.1", "frente": "geografia", "categoria": "Docentes", "semaforo": "amarelo"}, {"data": "2027-03-01", "periodo": "01 a 05/03/2027", "titulo": "Matrícula Curricular 2027.1 dos aprovados no SISU", "frente": "geografia", "categoria": "Discentes", "semaforo": "verde"}, {"data": "2027-03-08", "periodo": "08/03/2027", "titulo": "INÍCIO DAS AULAS 2027.1 e lançamento do PGEO 2027.1", "frente": "geografia", "categoria": "Acadêmico", "semaforo": "vermelho"}, {"data": "2027-03-08", "periodo": "08 a 12/03/2027", "titulo": "Inscrição Monitoria 2027.1 + Envio de Termos e Mapa de Estágio Obrigatório (SEI)", "frente": "geografia", "categoria": "Estágio/Monitoria", "semaforo": "amarelo"}, {"data": "2027-03-08", "periodo": "08/03 a 08/04/2027", "titulo": "Prazo de trancamento de curso e dispensa/aproveitamento de disciplina (protocoloacademico@preg.uespi.br)", "frente": "geografia", "categoria": "Discentes", "semaforo": "verde"}, {"data": "2027-03-09", "periodo": "09 a 13/03/2027", "titulo": "Ajuste de Matrícula pela PREG/DAA/DMIA", "frente": "geografia", "categoria": "Discentes", "semaforo": "verde"}, {"data": "2027-03-15", "periodo": "15/03 a 30/04/2027", "titulo": "Cadastramento de ações extensionistas vinculadas às ACE (PREX)", "frente": "geografia", "categoria": "Extensão", "semaforo": "amarelo"}, {"data": "2027-04-01", "periodo": "01 a 05/04/2027", "titulo": "Envio de Termos e Mapa de Estágio Supervisionado Obrigatório (SEI)", "frente": "geografia", "categoria": "Estágio", "semaforo": "amarelo"}, {"data": "2027-04-01", "periodo": "01 a 30/04/2027", "titulo": "Previsão Editais PIBIC/PIBITI 2027-2028 e UESPI TECH IV", "frente": "geografia", "categoria": "Pesquisa", "semaforo": "verde"}, {"data": "2027-05-07", "periodo": "07 a 11/05/2027", "titulo": "Envio de Termos e Mapa de Estágio Supervisionado Obrigatório (SEI)", "frente": "geografia", "categoria": "Estágio", "semaforo": "amarelo"}, {"data": "2027-06-07", "periodo": "07 a 12/06/2027", "titulo": "Docentes inserem Atividades Complementares no SIGAA (PID - Res. 039/2017)", "frente": "geografia", "categoria": "Docentes", "semaforo": "amarelo"}, {"data": "2027-06-14", "periodo": "14 a 19/06/2027", "titulo": "Oferta de disciplinas 2027.2, lotação docente (SIGAA) e homologação de atividades complementares", "frente": "geografia", "categoria": "Coordenação", "semaforo": "vermelho"}, {"data": "2027-06-21", "periodo": "21 a 26/06/2027", "titulo": "Reuniões dos Conselhos de Campus para homologação dos Encargos Docentes 2027.2", "frente": "geografia", "categoria": "Coordenação", "semaforo": "amarelo"}, {"data": "2027-07-08", "periodo": "08/07/2027", "titulo": "TÉRMINO DAS AULAS 2027.1", "frente": "geografia", "categoria": "Acadêmico", "semaforo": "verde"}, {"data": "2027-07-09", "periodo": "09 a 14/07/2027", "titulo": "Exame Final, Fechamento e Processamento de Diários 2027.1", "frente": "geografia", "categoria": "Coordenação", "semaforo": "vermelho"}, {"data": "2027-07-15", "periodo": "15/07 a 03/08/2027", "titulo": "Férias Docentes (20 dias)", "frente": "geografia", "categoria": "Docentes", "semaforo": "verde"}, {"data": "2027-07-19", "periodo": "19 a 30/07/2027", "titulo": "Solicitação de Reintegração para 2027.2 (protocoloacademico@preg.uespi.br)", "frente": "geografia", "categoria": "Discentes", "semaforo": "verde"}, {"data": "2027-07-28", "periodo": "28/07 a 04/08/2027", "titulo": "Solicitação de Matrícula Curricular 2027.2 (Veteranos e SISU)", "frente": "geografia", "categoria": "Discentes", "semaforo": "verde"}, {"data": "2027-08-09", "periodo": "09/08/2027", "titulo": "INÍCIO DAS AULAS 2027.2 e PGEO 2027.2", "frente": "geografia", "categoria": "Acadêmico", "semaforo": "vermelho"}, {"data": "2027-08-10", "periodo": "10/08 a 10/09/2027", "titulo": "Prazo de trancamento e aproveitamento de disciplina 2027.2", "frente": "geografia", "categoria": "Discentes", "semaforo": "verde"}, {"data": "2027-11-01", "periodo": "01 a 05/11/2027", "titulo": "Docentes inserem Atividades Complementares no SIGAA (PID) para 2028.1", "frente": "geografia", "categoria": "Docentes", "semaforo": "amarelo"}, {"data": "2027-11-08", "periodo": "08 a 12/11/2027", "titulo": "Oferta de disciplinas 2028.1, lotação docente e homologação de atividades complementares", "frente": "geografia", "categoria": "Coordenação", "semaforo": "vermelho"}, {"data": "2027-12-06", "periodo": "06 a 10/12/2027", "titulo": "Solicitação e validação pelo Colegiado das disciplinas do PEC 2027.3", "frente": "geografia", "categoria": "Coordenação", "semaforo": "amarelo"}, {"data": "2027-12-14", "periodo": "14/12/2027", "titulo": "TÉRMINO DAS AULAS 2027.2", "frente": "geografia", "categoria": "Acadêmico", "semaforo": "verde"}, {"data": "2027-12-15", "periodo": "15 a 21/12/2027", "titulo": "Exame Final, Fechamento e Processamento de Diários 2027.2", "frente": "geografia", "categoria": "Coordenação", "semaforo": "vermelho"}, {"data": "2027-12-16", "periodo": "16 e 17/12/2027", "titulo": "Oferta de disciplinas do PEC 2027.3 no SIGAA (Coordenadores)", "frente": "geografia", "categoria": "Coordenação", "semaforo": "vermelho"}, {"data": "2027-12-23", "periodo": "23/12/2027 a 03/01/2028", "titulo": "Recesso Acadêmico e Administrativo", "frente": "geografia", "categoria": "Institucional", "semaforo": "verde"}], "normativas": [{"id": "regimento_avaliacao", "titulo": "Avaliação, Notas, Exame Final e Frequência", "fonte": "Regimento Geral da UESPI (Arts. 66 a 76)", "frente": "geografia", "semaforo": "verde", "tags": ["nota", "media", "final", "frequencia", "falta", "segunda chamada", "revisao", "abono"], "resumo": "Média de aprovação direta: 7,0 e mínimo 75% de frequência. Exame final: para quem ficar com média >= 4,0 (precisa média final >= 6,0 somando média parcial + nota da final). Disciplinas < 60h têm 2 notas; >= 60h têm 3 notas. 2ª chamada: pedir à Coordenação em até 72h úteis após a prova (1 por disciplina; vedada para exame final). Revisão de nota: até 3 dias úteis. Vedado abono de faltas; compensação domiciliar só para gestante a partir do 8º mês (90 dias), incapacidade física temporária ou doença infectocontagiosa com laudo (não vale para estágio/aulas práticas).", "resposta_whatsapp": "Olá! Pelo Regimento Geral da UESPI (Arts. 66 a 76):\n• Aprovação direta: média >= 7,0 e frequência >= 75%.\n• Exame final: média parcial >= 4,0 (aprovação com média final >= 6,0).\n• 2ª chamada: requerimento justificado à Coordenação em até 72h úteis após a prova (não há 2ª chamada de prova final).\n• Revisão de nota: solicitar por escrito à Coordenação em até 3 dias úteis.\n• Faltas: não há abono; exercícios domiciliares exigem laudo e processo na Direção (gestante a partir do 8º mês, incapacidade temporária ou doença infectocontagiosa — não se aplica a estágio ou aulas práticas)."}, {"id": "regimento_trancamento_matricula", "titulo": "Trancamento, Retenção, Flexibilização e Cancelamento", "fonte": "Regimento Geral da UESPI (Arts. 43 a 48)", "frente": "geografia", "semaforo": "verde", "tags": ["trancamento", "cancelamento", "retencao", "flexibilizacao", "matricula", "reprovacao"], "resumo": "Trancamento permitido a partir da conclusão do 2º bloco (salvo casos excepcionais de saúde, posse em concurso fora do município ou serviço militar), por até 2 semestres consecutivos ou 3 intercalados. Cancelamento curricular: 3 reprovações na mesma disciplina ou em todas do bloco anterior. Cancelamento institucional: sem matrícula por > 2 semestres seguidos ou 3 intercalados. Retenção: reprovação em 3 ou mais disciplinas do bloco. Flexibilização não permite adiantar o curso.", "resposta_whatsapp": "Olá! Sobre trancamento e matrícula (Regimento Geral da UESPI, Arts. 43 a 48):\n• Trancamento: permitido após concluir o 2º bloco (por até 2 semestres seguidos ou 3 intercalados). Em 2027.1, o prazo vai de 08/03 a 08/04 pelo e-mail protocoloacademico@preg.uespi.br.\n• Retenção: ocorre ao reprovar em 3 ou mais disciplinas do bloco.\n• Cancelamento de vínculo: ocorre se ficar sem matrícula por mais de 2 semestres consecutivos ou 3 intercalados, ou 3 reprovações na mesma disciplina."}, {"id": "estagio_004_2021", "titulo": "Estágio Supervisionado (Obrigatório e Não Obrigatório)", "fonte": "Resolução CEPEX 004/2021", "frente": "geografia", "semaforo": "verde", "tags": ["estagio", "termo", "seguro", "carga horaria", "bolsa", "convenio", "mapa"], "resumo": "Obrigatório: realizado no município sede do curso (fora da sede só com análise do Colegiado); seguro de vida pela UESPI; no Campus Campo Maior a assinatura do Termo de Compromisso é feita pela Direção do Campus. Não obrigatório: até 30h/semana e 6h/dia, com bolsa e auxílio-transporte, pode equivaler a AACCs (60h/semestre, máx. 120h). Vedada compensação de ausência por atividade domiciliar. Professores enviam o Mapa Demonstrativo em Excel via SEI para FUESPI-PI/GAB/PREG/DAP/DES.", "resposta_whatsapp": "Olá! Sobre Estágios na UESPI (Res. CEPEX 004/2021):\n• Obrigatório: feito no município sede do curso (Campo Maior). Documentos: Ficha de inscrição, comprovante de matrícula e Termo de Compromisso em 3 vias (assinado pela Direção do Campus). O seguro de vida é providenciado pela UESPI após o professor enviar o Mapa Demonstrativo via SEI (FUESPI-PI/GAB/PREG/DAP/DES).\n• Não Obrigatório: máximo de 30h/semana (6h/dia), com bolsa e auxílio-transporte; pode ser validado como AACC.\n• Faltas em estágio não podem ser compensadas por atividades domiciliares."}, {"id": "tcc_003_2021_e_repositorio_034_2024", "titulo": "TCC, Banca Examinadora e Depósito Digital no SIGAA", "fonte": "Resoluções CEPEX 003/2021 e CEPEX 034/2024", "frente": "geografia", "semaforo": "verde", "tags": ["tcc", "banca", "monografia", "artigo", "defesa", "repositorio", "sigaa", "antiplagio", "impresso"], "resumo": "TCC individual ou em dupla (Monografia, Artigo ou Relatório, conforme PPC). Máximo de 5 orientandos por docente. Entrega à banca com mínimo de 15 dias de antecedência. Defesa: 20 a 30 min de apresentação + até 60 min de arguição. Após defesa: até 15 dias para correções + carta de anuência do orientador. Pela Res. CEPEX 034/2024, o depósito final é feito em PDF no Repositório Institucional via SIGAA (com revisão ortográfica, antiplágio pelo orientador e Termo de Autorização) — a biblioteca não aceita mais versão impressa de TCC de graduação.", "resposta_whatsapp": "Olá! Sobre o TCC na UESPI (Res. CEPEX 003/2021 e 034/2024):\n• Entrega à banca: mínimo de 15 dias antes da defesa.\n• Apresentação: 20 a 30 min (+ até 60 min de arguição).\n• Versão final: até 15 dias após a defesa com carta de anuência do orientador, revisão ortográfica e verificação antiplágio.\n• Depósito obrigatório (Res. 034/2024): enviar o PDF diretamente no Repositório Institucional pelo SIGAA com o Termo de Autorização. Não é mais necessário entregar exemplar impresso na Biblioteca."}, {"id": "aacc_002_2021_e_manual_sigaa", "titulo": "AACCs (Atividades Complementares) e Cadastro no SIGAA", "fonte": "Resolução CEPEX 002/2021 e Manual SIGAA", "frente": "geografia", "semaforo": "verde", "tags": ["aacc", "atividades complementares", "horas", "sigaa", "certificado", "autonomas"], "resumo": "Proibido integralizar todas as horas com apenas 1 tipo de atividade; cada certificado conta 1 única vez. Principais limites (Anexo A): Eventos/cursos (CH do certificado, máx 90h); Monitoria (50% da CH, máx 90h); Estágio não obrigatório (60h/sem, máx 120h); Apresentação oral (30h/trab, máx 120h) ou pôster (30h/trab, máx 90h); Artigo em periódico (80h, máx 100h); PIBIC/PIBID/Programas bolsista (120h/ano) ou voluntário (60h/ano); Núcleo de pesquisa (30h/sem, máx 60h). Passo a passo SIGAA: Portal do Discente -> Ensino -> Registro de Atividades Autônomas -> Cadastrar Novo Registro -> anexar comprovante PDF, escolher tipo, descrever e confirmar.", "resposta_whatsapp": "Olá! Para cadastrar suas AACCs (Atividades Complementares) no SIGAA:\n1. Acesse o SIGAA > Portal do Discente.\n2. Vá em: Ensino > Registro de Atividades Autônomas.\n3. Clique em 'Cadastrar Novo Registro'.\n4. Anexe o certificado em PDF, selecione o tipo da atividade, preencha a descrição, clique em 'Próximo Passo' e depois em 'Cadastrar'.\n\nLembretes (Res. CEPEX 002/2021): cada certificado vale uma única vez e não é permitido fechar toda a carga horária com apenas um tipo de atividade. Após o envio, aguarde a validação da Coordenação."}, {"id": "aproveitamento_024_2022", "titulo": "Aproveitamento / Dispensa de Disciplina", "fonte": "Resolução CEPEX 024/2022", "frente": "geografia", "semaforo": "amarelo", "tags": ["aproveitamento", "dispensa", "disciplina", "historico", "ementa", "protocolo"], "resumo": "Exige mínimo de 75% de correspondência de conteúdo, carga horária igual ou superior, e disciplina cursada há no máximo 5 anos. Documentos via protocoloacademico@preg.uespi.br (no prazo do calendário: 08/03 a 08/04 em 2027.1): requerimento, histórico assinado/autenticado, programa/ementa assinado/autenticado e comprovação de autorização/reconhecimento do curso (se outra IES). Vedado para cursos livres, disciplinas já aproveitadas (CC) em outra IES ou Estágio Obrigatório. Recurso ao NDE em até 2 dias úteis.", "resposta_whatsapp": "Olá! Para solicitar Aproveitamento/Dispensa de Disciplina (Res. CEPEX 024/2022):\n• Critérios: >= 75% de correspondência de conteúdo, carga horária igual ou superior e disciplina cursada há no máximo 5 anos (não vale para cursos livres ou Estágio Obrigatório).\n• Documentos: requerimento, histórico escolar autenticado, ementa/plano de curso autenticado e comprovação de reconhecimento do curso (se de outra IES).\n• Envio: dentro do prazo do calendário (08/03 a 08/04/2027) para protocoloacademico@preg.uespi.br."}, {"id": "monitoria_005_2020", "titulo": "Programa de Monitoria na Graduação", "fonte": "Resolução CEPEX 005/2020", "frente": "geografia", "semaforo": "verde", "tags": ["monitoria", "bolsa", "voluntaria", "selecao", "edital"], "resumo": "Modalidades: remunerada (não pode acumular com outra bolsa na UESPI) e voluntária. Carga horária: 8h a 12h/semana por 4 meses. Requisitos: estar matriculado a partir do 2º bloco, nota >= 8,0 na disciplina, sem reprovação nela e não estar em estágio não obrigatório. Máximo de 4 semestres no programa (2 na mesma disciplina). Assinatura do Termo de Compromisso em até 3 dias após resultado. Vedado ao monitor ministrar aulas ou aplicar provas.", "resposta_whatsapp": "Olá! Sobre a Monitoria na UESPI (Res. CEPEX 005/2020):\n• Requisitos: estar a partir do 2º bloco, ter sido aprovado na disciplina com nota >= 8,0 (sem reprovação anterior nela) e não fazer estágio não obrigatório.\n• Carga horária: 8h a 12h semanais (remunerada ou voluntária; vedado acúmulo de bolsas).\n• Datas 2027.1: Edital previsto em 19/02/2027 e inscrições de 08 a 12/03/2027."}, {"id": "reintegracao_032_2021", "titulo": "Reintegração de Curso de Graduação", "fonte": "Resolução CEPEX 032/2021", "frente": "geografia", "semaforo": "amarelo", "tags": ["reintegracao", "retorno", "abandono", "colegiado", "protocolo"], "resumo": "Limite de 2 reintegrações no curso; condicionada à existência de bloco/disciplina para flexibilização e adaptação curricular. NÃO tem direito quem: foi excluído disciplinarmente, estourou prazo do PPC, cursa outra graduação pública, ficou > 2 semestres seguidos ou 3 intercalados sem matrícula, ou abandonou/reprovou todo o 1º bloco. Pedido via protocoloacademico@preg.uespi.br (04 a 15/01 para 2027.1; 19 a 30/07 para 2027.2) com requerimento justificado + histórico escolar. Análise pelo Colegiado; recurso à PREG em 2 dias úteis.", "resposta_whatsapp": "Olá! Sobre Reintegração de Curso (Res. CEPEX 032/2021):\n• Prazo 2027.1: 04 a 15/01/2027 (e 19 a 30/07 para 2027.2) pelo e-mail protocoloacademico@preg.uespi.br.\n• Documentos: requerimento com justificativa + cópia do histórico escolar.\n• Atenção: limite de até 2 reintegrações no curso. Não tem direito quem abandonou/reprovou todo o 1º bloco, ficou mais de 2 semestres seguidos (ou 3 intercalados) sem matrícula, estourou o prazo do PPC ou tem outra graduação pública."}, {"id": "laurea_001_2019", "titulo": "Láurea Acadêmica de Graduação", "fonte": "Resolução CONSUN 001/2019", "frente": "geografia", "semaforo": "verde", "tags": ["laurea", "colacao", "merito", "coeficiente", "concludente"], "resumo": "Requisitos cumulativos: CR >= 9,0; zero reprovações; conclusão no prazo normal do PPC; mínimo 75% da CH na UESPI; participação em Monitoria (PREG) com relatório aprovado; participação em Pesquisa (PROP, exceto TCC) OU Extensão (PREX) com relatório aprovado; nenhuma penalidade disciplinar. Lista elaborada pela Coordenação, aprovada pelo Colegiado e homologada pelo CONSUN.", "resposta_whatsapp": "Olá! Os requisitos para a Láurea Acadêmica (Res. CONSUN 001/2019) são cumulativos:\n• Coeficiente de Rendimento (CR) >= 9,0 e nenhuma reprovação;\n• Integralizar no prazo normal com >= 75% da carga horária na UESPI;\n• Ter participado de Monitoria (PREG) + Pesquisa (PROP, exceto TCC) ou Extensão (PREX), com relatórios finais aprovados;\n• Nenhuma penalidade disciplinar.\nA lista é verificada pela Coordenação, aprovada pelo Colegiado e homologada pelo CONSUN."}, {"id": "aproveitamento_extraordinario_025_2022", "titulo": "Exame de Aproveitamento Extraordinário de Estudos", "fonte": "Resolução CEPEX 025/2022", "frente": "geografia", "semaforo": "vermelho", "tags": ["extraordinario", "abreviacao", "adiantar", "banca", "memorial"], "resumo": "Permite abreviar o curso uma única vez. Exige: >= 75% da CH integralizada, CR >= 9,0, 50% do Estágio Obrigatório cursado, TCC apto para defesa, zero reprovações e nenhuma ausência de matrícula. Pedido com Memorial comprovado à PREG -> DAA verifica requisitos -> Colegiado emite parecer -> Coordenação envia Lista Tríplice de docentes efetivos à PREG para banca.", "resposta_whatsapp": "Olá! O Exame de Aproveitamento Extraordinário (Res. CEPEX 025/2022) exige:\n• Mínimo de 75% do curso concluído e CR >= 9,0;\n• 50% do Estágio Obrigatório cursado e TCC apto para defesa;\n• Nenhuma reprovação e nenhuma ausência de matrícula.\nO pedido deve ser enviado à PREG acompanhado de Memorial documentado (Ensino, Pesquisa e Extensão). Por ser um processo especial com formação de banca, estou encaminhando seu contato para atenção direta do Prof. Daniel."}]};
+    const FALLBACK_DATA = {"meta": {"versao": "3.0.0-seguro", "atualizado_em": "2026-12-22", "titular": "Prof. Dr. Daniel César Menêses de Carvalho", "instituicao": "Universidade Estadual do Piauí (UESPI)", "campus": "Campus Heróis do Jenipapo - Campo Maior", "frentes": [{"id": "geografia", "nome": "Geografia (Campo Maior)", "modo": "autonomo_com_base", "descricao": "Coordenação do Curso de Licenciatura em Geografia e docência na graduação."}, {"id": "uapi", "nome": "UAPI", "modo": "triagem_executiva", "descricao": "Universidade Aberta do Piauí - gestão pedagógica e coordenação adjunta."}, {"id": "parfor", "nome": "PARFOR", "modo": "triagem_executiva", "descricao": "Coordenação de Geografia no Programa Nacional de Formação de Professores."}, {"id": "mestrado", "nome": "Mestrado (PPGSC)", "modo": "triagem_executiva", "descricao": "Programa de Pós-Graduação Interdisciplinar em Sociedade e Cultura."}, {"id": "nexosfera", "nome": "Revista Nexosfera", "modo": "triagem_executiva", "descricao": "Editoria-chefe do periódico multidisciplinar Revista Nexosfera (ISSN 3086-4534)."}], "mensagem_triagem_padrao": "Olá! Sou Dâmocles, secretário virtual do Prof. Daniel César. Para agilizar seu atendimento, informe seu nome completo e qual frente refere-se ao seu contato:\n1) Geografia (Campo Maior)\n2) UAPI\n3) PARFOR\n4) Mestrado (PPGSC)\n5) Revista Nexosfera\nSe puder, já resuma sua dúvida ou demanda.", "nome_secretario": "Dâmocles", "email_transbordo": "danielcesar@frn.uespi.br", "mensagem_alerta_vermelho": "Olá! Essa demanda específica exige análise direta do Prof. Dr. Daniel César e não consigo resolvê-la automaticamente por aqui. Por favor, encaminhe sua solicitação detalhada (com nome completo, curso/frente e anexos, se houver) para o e-mail institucional: danielcesar@frn.uespi.br."}, "aulas_fixas_2027_1": [{"dia": "Terça-feira", "dia_semana_num": 2, "inicio": "08:00", "fim": "12:00", "disciplina": "Cartografia", "bloco": "Bloco I", "turno": "Manhã", "local": "UESPI - Campus Heróis do Jenipapo (Campo Maior)"}, {"dia": "Terça-feira", "dia_semana_num": 2, "inicio": "14:00", "fim": "18:00", "disciplina": "Prática de Pesquisa", "bloco": "Bloco VII", "turno": "Tarde", "local": "UESPI - Campus Heróis do Jenipapo (Campo Maior)"}], "quadro_horarios_geografia_2027_1": [{"bloco": "Bloco I", "turno": "Manhã (08h00 às 12h00)", "dias": {"Segunda": "Epistemologia da Geografia - Prof. Dr. Erivaldo", "Terça": "Cartografia - Prof. Dr. Daniel César", "Quarta": "Língua Portuguesa - Profa. Aurea", "Quinta": "Filosofia da Educação - Profa. Dra. Maria Zenaide", "Sexta": "Sociologia da Educação - Profa. Dra. Maria Zenaide", "Sábado": "Prática Pedagógica I - Profa. Ma. Cíntia Lins"}}, {"bloco": "Bloco IV", "turno": "Manhã (08h00 às 12h00)", "dias": {"Segunda": "Geografia Regional - Prof. Dr. Lineu Paz", "Terça": "Elementos de Pedologia - A Definir", "Quarta": "Geografia Agrária - A Definir", "Quinta": "Prática Pedagógica IV - Prof. Dr. Castelo", "Sexta": "Geografia Urbana - Prof. Dr. Castelo", "Sábado": "Didática - Prof. Carlos"}}, {"bloco": "Bloco VI", "turno": "Tarde (14h00 às 18h00)", "dias": {"Segunda": "Iniciação à Pesquisa em Geografia - Prof. Dr. Erivaldo", "Terça": "Libras - Profa. Telma", "Quarta": "Geografia do Brasil - Profa. Dra. Simone", "Quinta": "Metodologia do Ensino de Geografia - Prof. Dr. Lineu Paz", "Sexta": "Biogeografia - A Definir", "Sábado": "Prática Pedagógica VI - Profa. Dra. Simone"}}, {"bloco": "Bloco VII", "turno": "Tarde (14h00 às 18h00)", "dias": {"Segunda": "Geografia do Piauí - Profa. Dra. Simone", "Terça": "Prática de Pesquisa - Prof. Dr. Daniel César", "Quarta": "Estágio Curricular Supervisionado I - Prof. Dr. Lineu Paz", "Quinta": "Geografia do Nordeste - Prof. Dr. Castelo", "Sexta": "Educação e Tecnologias Contemporâneas - Prof. Carlos", "Sábado": "Sem aula registrada"}}, {"bloco": "Bloco VIII", "turno": "Manhã (08h00 às 12h00)", "dias": {"Segunda": "Tópicos Especiais - Profa. Ma. Cíntia Lins", "Terça": "Trabalho de Conclusão de Curso (TCC) - Prof. Dr. Erivaldo", "Quarta": "Planejamento e Gestão Ambiental - Prof. Dr. Castelo", "Quinta": "Estágio Curricular Supervisionado II - Profa. Ma. Cíntia Lins", "Sexta": "Estágio Curricular Supervisionado II - Profa. Ma. Cíntia Lins", "Sábado": "Sem aula registrada"}}], "calendario_2027": [{"data": "2027-01-04", "periodo": "04 a 06/01/2027", "titulo": "Oferta de disciplinas do PEC 2026.3 no SIGAA (Coordenadores)", "frente": "geografia", "categoria": "Coordenação", "semaforo": "vermelho"}, {"data": "2027-01-04", "periodo": "04 a 15/01/2027", "titulo": "Solicitação de Reintegração para 2027.1 (protocoloacademico@preg.uespi.br)", "frente": "geografia", "categoria": "Discentes", "semaforo": "verde"}, {"data": "2027-01-07", "periodo": "07 a 09/01/2027", "titulo": "Matrícula do PEC 2026.3", "frente": "geografia", "categoria": "Discentes", "semaforo": "verde"}, {"data": "2027-01-11", "periodo": "11/01/2027", "titulo": "Início das aulas do PEC 2026.3", "frente": "geografia", "categoria": "Acadêmico", "semaforo": "verde"}, {"data": "2027-01-18", "periodo": "18 a 30/01/2027", "titulo": "Solicitação de Matrícula Curricular de veteranos para 2027.1 via SIGAA", "frente": "geografia", "categoria": "Discentes", "semaforo": "verde"}, {"data": "2027-02-17", "periodo": "17/02/2027", "titulo": "Término das aulas do PEC 2026.3", "frente": "geografia", "categoria": "Acadêmico", "semaforo": "verde"}, {"data": "2027-02-18", "periodo": "18 a 22/02/2027", "titulo": "Fechamento e processamento de diários do PEC 2026.3 (Docentes/Coordenação)", "frente": "geografia", "categoria": "Coordenação", "semaforo": "amarelo"}, {"data": "2027-02-19", "periodo": "19/02/2027", "titulo": "Lançamento do Edital de Monitoria 2027.1", "frente": "geografia", "categoria": "Editais", "semaforo": "verde"}, {"data": "2027-02-22", "periodo": "22 a 27/02/2027", "titulo": "Análise, resultado e matrícula de pedidos de reintegração 2027.1", "frente": "geografia", "categoria": "Coordenação", "semaforo": "amarelo"}, {"data": "2027-03-01", "periodo": "01 e 02/03/2027", "titulo": "Planejamento Pedagógico Docente 2027.1", "frente": "geografia", "categoria": "Docentes", "semaforo": "amarelo"}, {"data": "2027-03-01", "periodo": "01 a 05/03/2027", "titulo": "Matrícula Curricular 2027.1 dos aprovados no SISU", "frente": "geografia", "categoria": "Discentes", "semaforo": "verde"}, {"data": "2027-03-08", "periodo": "08/03/2027", "titulo": "INÍCIO DAS AULAS 2027.1 e lançamento do PGEO 2027.1", "frente": "geografia", "categoria": "Acadêmico", "semaforo": "vermelho"}, {"data": "2027-03-08", "periodo": "08 a 12/03/2027", "titulo": "Inscrição Monitoria 2027.1 + Envio de Termos e Mapa de Estágio Obrigatório (SEI)", "frente": "geografia", "categoria": "Estágio/Monitoria", "semaforo": "amarelo"}, {"data": "2027-03-08", "periodo": "08/03 a 08/04/2027", "titulo": "Prazo de trancamento de curso e dispensa/aproveitamento de disciplina (protocoloacademico@preg.uespi.br)", "frente": "geografia", "categoria": "Discentes", "semaforo": "verde"}, {"data": "2027-03-09", "periodo": "09 a 13/03/2027", "titulo": "Ajuste de Matrícula pela PREG/DAA/DMIA", "frente": "geografia", "categoria": "Discentes", "semaforo": "verde"}, {"data": "2027-03-15", "periodo": "15/03 a 30/04/2027", "titulo": "Cadastramento de ações extensionistas vinculadas às ACE (PREX)", "frente": "geografia", "categoria": "Extensão", "semaforo": "amarelo"}, {"data": "2027-04-01", "periodo": "01 a 05/04/2027", "titulo": "Envio de Termos e Mapa de Estágio Supervisionado Obrigatório (SEI)", "frente": "geografia", "categoria": "Estágio", "semaforo": "amarelo"}, {"data": "2027-04-01", "periodo": "01 a 30/04/2027", "titulo": "Previsão Editais PIBIC/PIBITI 2027-2028 e UESPI TECH IV", "frente": "geografia", "categoria": "Pesquisa", "semaforo": "verde"}, {"data": "2027-05-07", "periodo": "07 a 11/05/2027", "titulo": "Envio de Termos e Mapa de Estágio Supervisionado Obrigatório (SEI)", "frente": "geografia", "categoria": "Estágio", "semaforo": "amarelo"}, {"data": "2027-06-07", "periodo": "07 a 12/06/2027", "titulo": "Docentes inserem Atividades Complementares no SIGAA (PID - Res. 039/2017)", "frente": "geografia", "categoria": "Docentes", "semaforo": "amarelo"}, {"data": "2027-06-14", "periodo": "14 a 19/06/2027", "titulo": "Oferta de disciplinas 2027.2, lotação docente (SIGAA) e homologação de atividades complementares", "frente": "geografia", "categoria": "Coordenação", "semaforo": "vermelho"}, {"data": "2027-06-21", "periodo": "21 a 26/06/2027", "titulo": "Reuniões dos Conselhos de Campus para homologação dos Encargos Docentes 2027.2", "frente": "geografia", "categoria": "Coordenação", "semaforo": "amarelo"}, {"data": "2027-07-08", "periodo": "08/07/2027", "titulo": "TÉRMINO DAS AULAS 2027.1", "frente": "geografia", "categoria": "Acadêmico", "semaforo": "verde"}, {"data": "2027-07-09", "periodo": "09 a 14/07/2027", "titulo": "Exame Final, Fechamento e Processamento de Diários 2027.1", "frente": "geografia", "categoria": "Coordenação", "semaforo": "vermelho"}, {"data": "2027-07-15", "periodo": "15/07 a 03/08/2027", "titulo": "Férias Docentes (20 dias)", "frente": "geografia", "categoria": "Docentes", "semaforo": "verde"}, {"data": "2027-07-19", "periodo": "19 a 30/07/2027", "titulo": "Solicitação de Reintegração para 2027.2 (protocoloacademico@preg.uespi.br)", "frente": "geografia", "categoria": "Discentes", "semaforo": "verde"}, {"data": "2027-07-28", "periodo": "28/07 a 04/08/2027", "titulo": "Solicitação de Matrícula Curricular 2027.2 (Veteranos e SISU)", "frente": "geografia", "categoria": "Discentes", "semaforo": "verde"}, {"data": "2027-08-09", "periodo": "09/08/2027", "titulo": "INÍCIO DAS AULAS 2027.2 e PGEO 2027.2", "frente": "geografia", "categoria": "Acadêmico", "semaforo": "vermelho"}, {"data": "2027-08-10", "periodo": "10/08 a 10/09/2027", "titulo": "Prazo de trancamento e aproveitamento de disciplina 2027.2", "frente": "geografia", "categoria": "Discentes", "semaforo": "verde"}, {"data": "2027-11-01", "periodo": "01 a 05/11/2027", "titulo": "Docentes inserem Atividades Complementares no SIGAA (PID) para 2028.1", "frente": "geografia", "categoria": "Docentes", "semaforo": "amarelo"}, {"data": "2027-11-08", "periodo": "08 a 12/11/2027", "titulo": "Oferta de disciplinas 2028.1, lotação docente e homologação de atividades complementares", "frente": "geografia", "categoria": "Coordenação", "semaforo": "vermelho"}, {"data": "2027-12-06", "periodo": "06 a 10/12/2027", "titulo": "Solicitação e validação pelo Colegiado das disciplinas do PEC 2027.3", "frente": "geografia", "categoria": "Coordenação", "semaforo": "amarelo"}, {"data": "2027-12-14", "periodo": "14/12/2027", "titulo": "TÉRMINO DAS AULAS 2027.2", "frente": "geografia", "categoria": "Acadêmico", "semaforo": "verde"}, {"data": "2027-12-15", "periodo": "15 a 21/12/2027", "titulo": "Exame Final, Fechamento e Processamento de Diários 2027.2", "frente": "geografia", "categoria": "Coordenação", "semaforo": "vermelho"}, {"data": "2027-12-16", "periodo": "16 e 17/12/2027", "titulo": "Oferta de disciplinas do PEC 2027.3 no SIGAA (Coordenadores)", "frente": "geografia", "categoria": "Coordenação", "semaforo": "vermelho"}, {"data": "2027-12-23", "periodo": "23/12/2027 a 03/01/2028", "titulo": "Recesso Acadêmico e Administrativo", "frente": "geografia", "categoria": "Institucional", "semaforo": "verde"}], "normativas": [{"id": "regimento_avaliacao", "titulo": "Avaliação, Notas, Exame Final e Frequência", "fonte": "Regimento Geral da UESPI (Arts. 66 a 76)", "frente": "geografia", "semaforo": "verde", "tags": ["nota", "media", "final", "frequencia", "falta", "segunda chamada", "revisao", "abono"], "resumo": "Média de aprovação direta: 7,0 e mínimo 75% de frequência. Exame final: para quem ficar com média >= 4,0 (precisa média final >= 6,0 somando média parcial + nota da final). Disciplinas < 60h têm 2 notas; >= 60h têm 3 notas. 2ª chamada: pedir à Coordenação em até 72h úteis após a prova (1 por disciplina; vedada para exame final). Revisão de nota: até 3 dias úteis. Vedado abono de faltas; compensação domiciliar só para gestante a partir do 8º mês (90 dias), incapacidade física temporária ou doença infectocontagiosa com laudo (não vale para estágio/aulas práticas).", "resposta_whatsapp": "Olá! Pelo Regimento Geral da UESPI (Arts. 66 a 76):\n• Aprovação direta: média >= 7,0 e frequência >= 75%.\n• Exame final: média parcial >= 4,0 (aprovação com média final >= 6,0).\n• 2ª chamada: requerimento justificado à Coordenação em até 72h úteis após a prova (não há 2ª chamada de prova final).\n• Revisão de nota: solicitar por escrito à Coordenação em até 3 dias úteis.\n• Faltas: não há abono; exercícios domiciliares exigem laudo e processo na Direção (gestante a partir do 8º mês, incapacidade temporária ou doença infectocontagiosa — não se aplica a estágio ou aulas práticas)."}, {"id": "regimento_trancamento_matricula", "titulo": "Trancamento, Retenção, Flexibilização e Cancelamento", "fonte": "Regimento Geral da UESPI (Arts. 43 a 48)", "frente": "geografia", "semaforo": "verde", "tags": ["trancamento", "cancelamento", "retencao", "flexibilizacao", "matricula", "reprovacao"], "resumo": "Trancamento permitido a partir da conclusão do 2º bloco (salvo casos excepcionais de saúde, posse em concurso fora do município ou serviço militar), por até 2 semestres consecutivos ou 3 intercalados. Cancelamento curricular: 3 reprovações na mesma disciplina ou em todas do bloco anterior. Cancelamento institucional: sem matrícula por > 2 semestres seguidos ou 3 intercalados. Retenção: reprovação em 3 ou mais disciplinas do bloco. Flexibilização não permite adiantar o curso.", "resposta_whatsapp": "Olá! Sobre trancamento e matrícula (Regimento Geral da UESPI, Arts. 43 a 48):\n• Trancamento: permitido após concluir o 2º bloco (por até 2 semestres seguidos ou 3 intercalados). Em 2027.1, o prazo vai de 08/03 a 08/04 pelo e-mail protocoloacademico@preg.uespi.br.\n• Retenção: ocorre ao reprovar em 3 ou mais disciplinas do bloco.\n• Cancelamento de vínculo: ocorre se ficar sem matrícula por mais de 2 semestres consecutivos ou 3 intercalados, ou 3 reprovações na mesma disciplina."}, {"id": "estagio_004_2021", "titulo": "Estágio Supervisionado (Obrigatório e Não Obrigatório)", "fonte": "Resolução CEPEX 004/2021", "frente": "geografia", "semaforo": "verde", "tags": ["estagio", "termo", "seguro", "carga horaria", "bolsa", "convenio", "mapa"], "resumo": "Obrigatório: realizado no município sede do curso (fora da sede só com análise do Colegiado); seguro de vida pela UESPI; no Campus Campo Maior a assinatura do Termo de Compromisso é feita pela Direção do Campus. Não obrigatório: até 30h/semana e 6h/dia, com bolsa e auxílio-transporte, pode equivaler a AACCs (60h/semestre, máx. 120h). Vedada compensação de ausência por atividade domiciliar. Professores enviam o Mapa Demonstrativo em Excel via SEI para FUESPI-PI/GAB/PREG/DAP/DES.", "resposta_whatsapp": "Olá! Sobre Estágios na UESPI (Res. CEPEX 004/2021):\n• Obrigatório: feito no município sede do curso (Campo Maior). Documentos: Ficha de inscrição, comprovante de matrícula e Termo de Compromisso em 3 vias (assinado pela Direção do Campus). O seguro de vida é providenciado pela UESPI após o professor enviar o Mapa Demonstrativo via SEI (FUESPI-PI/GAB/PREG/DAP/DES).\n• Não Obrigatório: máximo de 30h/semana (6h/dia), com bolsa e auxílio-transporte; pode ser validado como AACC.\n• Faltas em estágio não podem ser compensadas por atividades domiciliares."}, {"id": "tcc_003_2021_e_repositorio_034_2024", "titulo": "TCC, Banca Examinadora e Depósito Digital no SIGAA", "fonte": "Resoluções CEPEX 003/2021 e CEPEX 034/2024", "frente": "geografia", "semaforo": "verde", "tags": ["tcc", "banca", "monografia", "artigo", "defesa", "repositorio", "sigaa", "antiplagio", "impresso"], "resumo": "TCC individual ou em dupla (Monografia, Artigo ou Relatório, conforme PPC). Máximo de 5 orientandos por docente. Entrega à banca com mínimo de 15 dias de antecedência. Defesa: 20 a 30 min de apresentação + até 60 min de arguição. Após defesa: até 15 dias para correções + carta de anuência do orientador. Pela Res. CEPEX 034/2024, o depósito final é feito em PDF no Repositório Institucional via SIGAA (com revisão ortográfica, antiplágio pelo orientador e Termo de Autorização) — a biblioteca não aceita mais versão impressa de TCC de graduação.", "resposta_whatsapp": "Olá! Sobre o TCC na UESPI (Res. CEPEX 003/2021 e 034/2024):\n• Entrega à banca: mínimo de 15 dias antes da defesa.\n• Apresentação: 20 a 30 min (+ até 60 min de arguição).\n• Versão final: até 15 dias após a defesa com carta de anuência do orientador, revisão ortográfica e verificação antiplágio.\n• Depósito obrigatório (Res. 034/2024): enviar o PDF diretamente no Repositório Institucional pelo SIGAA com o Termo de Autorização. Não é mais necessário entregar exemplar impresso na Biblioteca."}, {"id": "aacc_002_2021_e_manual_sigaa", "titulo": "AACCs (Atividades Complementares) e Cadastro no SIGAA", "fonte": "Resolução CEPEX 002/2021 e Manual SIGAA", "frente": "geografia", "semaforo": "verde", "tags": ["aacc", "atividades complementares", "horas", "sigaa", "certificado", "autonomas"], "resumo": "Proibido integralizar todas as horas com apenas 1 tipo de atividade; cada certificado conta 1 única vez. Principais limites (Anexo A): Eventos/cursos (CH do certificado, máx 90h); Monitoria (50% da CH, máx 90h); Estágio não obrigatório (60h/sem, máx 120h); Apresentação oral (30h/trab, máx 120h) ou pôster (30h/trab, máx 90h); Artigo em periódico (80h, máx 100h); PIBIC/PIBID/Programas bolsista (120h/ano) ou voluntário (60h/ano); Núcleo de pesquisa (30h/sem, máx 60h). Passo a passo SIGAA: Portal do Discente -> Ensino -> Registro de Atividades Autônomas -> Cadastrar Novo Registro -> anexar comprovante PDF, escolher tipo, descrever e confirmar.", "resposta_whatsapp": "Olá! Para cadastrar suas AACCs (Atividades Complementares) no SIGAA:\n1. Acesse o SIGAA > Portal do Discente.\n2. Vá em: Ensino > Registro de Atividades Autônomas.\n3. Clique em 'Cadastrar Novo Registro'.\n4. Anexe o certificado em PDF, selecione o tipo da atividade, preencha a descrição, clique em 'Próximo Passo' e depois em 'Cadastrar'.\n\nLembretes (Res. CEPEX 002/2021): cada certificado vale uma única vez e não é permitido fechar toda a carga horária com apenas um tipo de atividade. Após o envio, aguarde a validação da Coordenação."}, {"id": "aproveitamento_024_2022", "titulo": "Aproveitamento / Dispensa de Disciplina", "fonte": "Resolução CEPEX 024/2022", "frente": "geografia", "semaforo": "amarelo", "tags": ["aproveitamento", "dispensa", "disciplina", "historico", "ementa", "protocolo"], "resumo": "Exige mínimo de 75% de correspondência de conteúdo, carga horária igual ou superior, e disciplina cursada há no máximo 5 anos. Documentos via protocoloacademico@preg.uespi.br (no prazo do calendário: 08/03 a 08/04 em 2027.1): requerimento, histórico assinado/autenticado, programa/ementa assinado/autenticado e comprovação de autorização/reconhecimento do curso (se outra IES). Vedado para cursos livres, disciplinas já aproveitadas (CC) em outra IES ou Estágio Obrigatório. Recurso ao NDE em até 2 dias úteis.", "resposta_whatsapp": "Olá! Para solicitar Aproveitamento/Dispensa de Disciplina (Res. CEPEX 024/2022):\n• Critérios: >= 75% de correspondência de conteúdo, carga horária igual ou superior e disciplina cursada há no máximo 5 anos (não vale para cursos livres ou Estágio Obrigatório).\n• Documentos: requerimento, histórico escolar autenticado, ementa/plano de curso autenticado e comprovação de reconhecimento do curso (se de outra IES).\n• Envio: dentro do prazo do calendário (08/03 a 08/04/2027) para protocoloacademico@preg.uespi.br."}, {"id": "monitoria_005_2020", "titulo": "Programa de Monitoria na Graduação", "fonte": "Resolução CEPEX 005/2020", "frente": "geografia", "semaforo": "verde", "tags": ["monitoria", "bolsa", "voluntaria", "selecao", "edital"], "resumo": "Modalidades: remunerada (não pode acumular com outra bolsa na UESPI) e voluntária. Carga horária: 8h a 12h/semana por 4 meses. Requisitos: estar matriculado a partir do 2º bloco, nota >= 8,0 na disciplina, sem reprovação nela e não estar em estágio não obrigatório. Máximo de 4 semestres no programa (2 na mesma disciplina). Assinatura do Termo de Compromisso em até 3 dias após resultado. Vedado ao monitor ministrar aulas ou aplicar provas.", "resposta_whatsapp": "Olá! Sobre a Monitoria na UESPI (Res. CEPEX 005/2020):\n• Requisitos: estar a partir do 2º bloco, ter sido aprovado na disciplina com nota >= 8,0 (sem reprovação anterior nela) e não fazer estágio não obrigatório.\n• Carga horária: 8h a 12h semanais (remunerada ou voluntária; vedado acúmulo de bolsas).\n• Datas 2027.1: Edital previsto em 19/02/2027 e inscrições de 08 a 12/03/2027."}, {"id": "reintegracao_032_2021", "titulo": "Reintegração de Curso de Graduação", "fonte": "Resolução CEPEX 032/2021", "frente": "geografia", "semaforo": "amarelo", "tags": ["reintegracao", "retorno", "abandono", "colegiado", "protocolo"], "resumo": "Limite de 2 reintegrações no curso; condicionada à existência de bloco/disciplina para flexibilização e adaptação curricular. NÃO tem direito quem: foi excluído disciplinarmente, estourou prazo do PPC, cursa outra graduação pública, ficou > 2 semestres seguidos ou 3 intercalados sem matrícula, ou abandonou/reprovou todo o 1º bloco. Pedido via protocoloacademico@preg.uespi.br (04 a 15/01 para 2027.1; 19 a 30/07 para 2027.2) com requerimento justificado + histórico escolar. Análise pelo Colegiado; recurso à PREG em 2 dias úteis.", "resposta_whatsapp": "Olá! Sobre Reintegração de Curso (Res. CEPEX 032/2021):\n• Prazo 2027.1: 04 a 15/01/2027 (e 19 a 30/07 para 2027.2) pelo e-mail protocoloacademico@preg.uespi.br.\n• Documentos: requerimento com justificativa + cópia do histórico escolar.\n• Atenção: limite de até 2 reintegrações no curso. Não tem direito quem abandonou/reprovou todo o 1º bloco, ficou mais de 2 semestres seguidos (ou 3 intercalados) sem matrícula, estourou o prazo do PPC ou tem outra graduação pública."}, {"id": "laurea_001_2019", "titulo": "Láurea Acadêmica de Graduação", "fonte": "Resolução CONSUN 001/2019", "frente": "geografia", "semaforo": "verde", "tags": ["laurea", "colacao", "merito", "coeficiente", "concludente"], "resumo": "Requisitos cumulativos: CR >= 9,0; zero reprovações; conclusão no prazo normal do PPC; mínimo 75% da CH na UESPI; participação em Monitoria (PREG) com relatório aprovado; participação em Pesquisa (PROP, exceto TCC) OU Extensão (PREX) com relatório aprovado; nenhuma penalidade disciplinar. Lista elaborada pela Coordenação, aprovada pelo Colegiado e homologada pelo CONSUN.", "resposta_whatsapp": "Olá! Os requisitos para a Láurea Acadêmica (Res. CONSUN 001/2019) são cumulativos:\n• Coeficiente de Rendimento (CR) >= 9,0 e nenhuma reprovação;\n• Integralizar no prazo normal com >= 75% da carga horária na UESPI;\n• Ter participado de Monitoria (PREG) + Pesquisa (PROP, exceto TCC) ou Extensão (PREX), com relatórios finais aprovados;\n• Nenhuma penalidade disciplinar.\nA lista é verificada pela Coordenação, aprovada pelo Colegiado e homologada pelo CONSUN."}, {"id": "aproveitamento_extraordinario_025_2022", "titulo": "Exame de Aproveitamento Extraordinário de Estudos", "fonte": "Resolução CEPEX 025/2022", "frente": "geografia", "semaforo": "vermelho", "tags": ["extraordinario", "abreviacao", "adiantar", "banca", "memorial"], "resumo": "Permite abreviar o curso uma única vez. Exige: >= 75% da CH integralizada, CR >= 9,0, 50% do Estágio Obrigatório cursado, TCC apto para defesa, zero reprovações e nenhuma ausência de matrícula. Pedido com Memorial comprovado à PREG -> DAA verifica requisitos -> Colegiado emite parecer -> Coordenação envia Lista Tríplice de docentes efetivos à PREG para banca.", "resposta_whatsapp": "Olá! O Exame de Aproveitamento Extraordinário (Res. CEPEX 025/2022) exige:\n• Mínimo de 75% do curso concluído e CR >= 9,0;\n• 50% do Estágio Obrigatório cursado e TCC apto para defesa;\n• Nenhuma reprovação e nenhuma ausência de matrícula.\nO pedido deve ser enviado à PREG acompanhado de Memorial documentado (Ensino, Pesquisa e Extensão). Por ser um processo especial que exige análise direta do Prof. Daniel César, por favor encaminhe sua demanda e documentos para o e-mail: danielcesar@frn.uespi.br."}]};
+    const EMAIL_PADRAO_TRANSBORDO = 'danielcesar@frn.uespi.br';
 
     const FRENTE_STYLES = {
       geografia: { cor: '#1e3a8a', icone: '🗺️', tag: 'Piloto Ativo' },
@@ -605,7 +643,7 @@
         contato: '5586999990000',
         assunto: 'Pedido de Aproveitamento Extraordinário (Res. 025/2022)',
         mensagem: 'Professor, tenho CR 9,3 e quero solicitar abreviação de curso com banca examinadora.',
-        rascunho: 'Olá! Encaminhei seu pedido diretamente ao Prof. Daniel, pois a formação de banca para Aproveitamento Extraordinário (Res. CEPEX 025/2022) exige análise do Colegiado e lista tríplice.',
+        rascunho: 'Olá! Por ser uma demanda especial que exige análise direta do Prof. Dr. Daniel César, por favor encaminhe sua solicitação e documentos para o e-mail institucional: danielcesar@frn.uespi.br.',
         data: '2026-12-22'
       },
       {
@@ -651,10 +689,12 @@
 
     let state = {
       agendaCustom: [],
+      lembretes: [],
+      comandosCustom: [],
       tarefas: JSON.parse(JSON.stringify(TAREFAS_INICIAIS)),
       curadoria: JSON.parse(JSON.stringify(EXEMPLOS_CURADORIA)),
       normasCustom: [],
-      config: {},
+      config: { emailTransbordo: EMAIL_PADRAO_TRANSBORDO },
       frenteAtual: 'geografia',
       filtroCuradoria: 'todas',
       filtroMesAgenda: 'todos',
@@ -703,6 +743,8 @@
         const enc = new TextEncoder();
         const plain = enc.encode(JSON.stringify({
           agendaCustom: state.agendaCustom,
+          lembretes: state.lembretes,
+          comandosCustom: state.comandosCustom,
           tarefas: state.tarefas,
           curadoria: state.curadoria,
           normasCustom: state.normasCustom,
@@ -728,10 +770,12 @@
       const plainBuf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64ToBuf(iv) }, key, b64ToBuf(ct));
       const parsed = JSON.parse(new TextDecoder().decode(plainBuf));
       state.agendaCustom = parsed.agendaCustom || [];
+      state.lembretes = parsed.lembretes || [];
+      state.comandosCustom = parsed.comandosCustom || [];
       state.tarefas = parsed.tarefas || JSON.parse(JSON.stringify(TAREFAS_INICIAIS));
       state.curadoria = parsed.curadoria || JSON.parse(JSON.stringify(EXEMPLOS_CURADORIA));
       state.normasCustom = parsed.normasCustom || [];
-      state.config = parsed.config || {};
+      state.config = Object.assign({ emailTransbordo: EMAIL_PADRAO_TRANSBORDO }, parsed.config || {});
       VAULT_KEY = key;
       return true;
     }
@@ -825,8 +869,7 @@
     function bloquearCofre() {
       VAULT_KEY = null;
       VAULT_UNLOCKED = false;
-      state.config = {};
-      document.getElementById('cfgWhatsapp').value = '';
+      state.config = { emailTransbordo: EMAIL_PADRAO_TRANSBORDO };
       document.getElementById('cfgAppsScriptUrl').value = '';
       document.getElementById('cfgAppsScriptToken').value = '';
       prepararTelaCofre();
@@ -852,7 +895,7 @@
     function abrirInterfacePosLogin() {
       document.getElementById('lockScreen').style.display = 'none';
       document.getElementById('statusSync').textContent = 'Cofre AES-256 Ativo';
-      document.getElementById('cfgWhatsapp').value = state.config.whatsapp || '';
+      document.getElementById('cfgEmailTransbordo').value = state.config.emailTransbordo || EMAIL_PADRAO_TRANSBORDO;
       document.getElementById('cfgAppsScriptUrl').value = state.config.appsScriptUrl || '';
       document.getElementById('cfgAppsScriptToken').value = state.config.appsScriptToken || '';
       renderTudo();
@@ -862,10 +905,12 @@
     function renderTudo() {
       atualizarStatusAula();
       atualizarKPIs();
+      renderLembretes();
       renderHome();
       renderAgenda();
       renderCuradoria();
       renderBase();
+      renderComandos();
       renderPromptBot();
     }
 
@@ -905,10 +950,126 @@
     function atualizarKPIs() {
       const verm = state.curadoria.filter(c => c.semaforo === 'vermelho').length;
       const amar = state.curadoria.filter(c => c.semaforo === 'amarelo').length;
-      const tar = state.tarefas.filter(t => !t.feito).length;
+      const lemb = state.lembretes.filter(l => !l.feito).length;
       document.getElementById('kpiVermelho').textContent = verm;
       document.getElementById('kpiAmarelo').textContent = amar;
-      document.getElementById('kpiTarefas').textContent = tar;
+      document.getElementById('kpiLembretes').textContent = lemb;
+    }
+
+    function renderLembretes() {
+      const box = document.getElementById('lembretesLista');
+      if (!state.lembretes.length) {
+        box.innerHTML = '<p class="card-sub">Nenhum lembrete para hoje. Adicione acima.</p>';
+        return;
+      }
+      box.innerHTML = state.lembretes.map(l => `
+        <div class="task-item">
+          <div class="task-left">
+            <input type="checkbox" ${l.feito ? 'checked' : ''} onchange="toggleLembrete('${esc(l.id)}')" />
+            <div>
+              <span class="${l.feito ? 'task-done' : ''}" style="font-size:0.9rem;font-weight:600;">${esc(l.texto)}</span>
+              ${l.hora ? `<span class="badge b-amarelo" style="margin-left:6px;">⏰ ${esc(l.hora)}</span>` : ''}
+            </div>
+          </div>
+          <button class="btn btn-outline btn-sm" onclick="removerLembrete('${esc(l.id)}')">✕</button>
+        </div>
+      `).join('');
+    }
+
+    function adicionarLembrete() {
+      const txt = document.getElementById('lembTexto').value.trim();
+      const hora = document.getElementById('lembHora').value;
+      if (!txt) { toast('Digite o texto do lembrete.'); return; }
+      state.lembretes.unshift({ id: 'l-' + Date.now(), texto: txt, hora: hora || '', feito: false });
+      document.getElementById('lembTexto').value = '';
+      document.getElementById('lembHora').value = '';
+      salvarEstadoCriptografado();
+      renderLembretes();
+      toast('Lembrete salvo!');
+    }
+
+    function toggleLembrete(id) {
+      const l = state.lembretes.find(x => x.id === id);
+      if (l) l.feito = !l.feito;
+      salvarEstadoCriptografado();
+      renderLembretes();
+    }
+
+    function removerLembrete(id) {
+      state.lembretes = state.lembretes.filter(x => x.id !== id);
+      salvarEstadoCriptografado();
+      renderLembretes();
+    }
+
+    function renderComandos() {
+      const box = document.getElementById('comandosLista');
+      if (!state.comandosCustom.length) {
+        box.innerHTML = '<p class="card-sub">Nenhum comando personalizado ainda. Adicione regras acima para treinar o Dâmocles.</p>';
+        return;
+      }
+      box.innerHTML = state.comandosCustom.map(cmd => `
+        <div class="task-item">
+          <div style="font-size:0.86rem;">⚡ ${esc(cmd.texto)}</div>
+          <button class="btn btn-outline btn-sm" onclick="removerComando('${esc(cmd.id)}')">✕</button>
+        </div>
+      `).join('');
+    }
+
+    function adicionarComando() {
+      const inp = document.getElementById('novoComandoInput');
+      const txt = inp.value.trim();
+      if (!txt) { toast('Digite o comando ou instrução.'); return; }
+      state.comandosCustom.unshift({ id: 'cmd-' + Date.now(), texto: txt });
+      inp.value = '';
+      salvarEstadoCriptografado();
+      renderComandos();
+      renderPromptBot();
+      toast('Comando adicionado ao Dâmocles!');
+    }
+
+    function removerComando(id) {
+      state.comandosCustom = state.comandosCustom.filter(x => x.id !== id);
+      salvarEstadoCriptografado();
+      renderComandos();
+      renderPromptBot();
+      toast('Comando removido.');
+    }
+
+    async function recarregarBaseNuvem() {
+      try {
+        const res = await fetch('./base_conhecimento.json?v=' + Date.now());
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        KB = await res.json();
+        renderTudo();
+        toast('Base de dados atualizada da nuvem (v' + (KB.meta && KB.meta.versao ? KB.meta.versao : '') + ')!');
+      } catch (e) {
+        toast('Não foi possível buscar da nuvem agora (modo offline).');
+      }
+    }
+
+    function importarBaseArquivo(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!parsed.meta || !Array.isArray(parsed.normativas)) {
+            toast('Arquivo JSON inválido para a base do Dâmocles.');
+            return;
+          }
+          KB = parsed;
+          if (Array.isArray(parsed.comandos_custom)) {
+            state.comandosCustom = parsed.comandos_custom;
+          }
+          salvarEstadoCriptografado();
+          renderTudo();
+          toast('Base de dados atualizada com sucesso!');
+        } catch (err) {
+          toast('Erro ao ler arquivo JSON.');
+        }
+      };
+      reader.readAsText(file);
     }
 
     function renderHome() {
@@ -956,6 +1117,7 @@
       const st = FRENTE_STYLES[frenteId] || { cor: '#1e3a8a', icone: '📌' };
       const tarefasF = state.tarefas.filter(t => t.frente === frenteId);
       const curF = state.curadoria.filter(c => c.frente === frenteId);
+      const emailOficial = state.config.emailTransbordo || EMAIL_PADRAO_TRANSBORDO;
 
       const extraGeo = frenteId === 'geografia' ? `
         <div class="card">
@@ -969,7 +1131,7 @@
       ` : `
         <div class="card">
           <div class="card-title">Modo Triagem Executiva (${esc(f.nome)})</div>
-          <p class="card-sub" style="margin-top:4px;">Esta frente opera sob o Regimento Geral da UESPI: o Dâmocles coleta nome, polo/turma ou número de processo, registra o resumo na fila de curadoria e aciona seu WhatsApp pessoal em caso de urgência.</p>
+          <p class="card-sub" style="margin-top:4px;">Esta frente opera sob o Regimento Geral da UESPI: o Dâmocles coleta nome, polo/turma ou número de processo, registra na fila de curadoria e, quando não puder resolver, orienta o envio para <strong>${esc(emailOficial)}</strong>.</p>
           <div class="btn-row">
             <button class="btn btn-green btn-sm" onclick="copiarTriagemFrente('${esc(f.nome)}')">Copiar Mensagem de Triagem</button>
             <button class="btn btn-outline btn-sm" onclick="goView('base')">Consultar Regimento UESPI</button>
@@ -1112,10 +1274,7 @@
       const linkWa = telLimpo.length >= 10
         ? 'https://wa.me/' + telLimpo + '?text=' + encodeURIComponent(c.rascunho || '')
         : null;
-      const meuWa = (state.config.whatsapp || '').replace(/\D/g, '');
-      const alertaLink = meuWa.length >= 10
-        ? 'https://wa.me/' + meuWa + '?text=' + encodeURIComponent('🚨 ALERTA VERMELHO (' + (c.frente || '').toUpperCase() + ')\nRemetente: ' + c.remetente + '\nDemanda: ' + c.mensagem)
-        : null;
+      const emailOficial = state.config.emailTransbordo || EMAIL_PADRAO_TRANSBORDO;
 
       return `
         <div class="card">
@@ -1124,19 +1283,23 @@
               <div class="card-title">${esc(c.remetente)}</div>
               <div class="card-sub">${esc((c.origem || '').toUpperCase())} • ${esc((c.frente || '').toUpperCase())} • ${esc(c.assunto || '')}</div>
             </div>
-            <span class="badge b-${esc(c.semaforo)}">${c.semaforo === 'vermelho' ? 'Transbordo' : 'Curadoria'}</span>
+            <span class="badge b-${esc(c.semaforo)}">${c.semaforo === 'vermelho' ? 'Direcionar p/ E-mail' : 'Curadoria'}</span>
           </div>
           <p style="font-size:0.86rem;margin-bottom:8px;"><strong>Demanda:</strong> ${esc(c.mensagem)}</p>
           <label>Rascunho do Dâmocles (editável antes de aprovar):</label>
           <textarea id="draft-${esc(c.id)}" rows="3">${esc(c.rascunho || '')}</textarea>
           <div class="btn-row">
             <button class="btn btn-green btn-sm" onclick="aprovarCuradoria('${esc(c.id)}')">✔ Aprovar e Enviar</button>
-            ${linkWa ? `<a class="btn btn-primary btn-sm" style="text-decoration:none;" target="_blank" rel="noopener noreferrer" href="${esc(linkWa)}">Abrir no WhatsApp</a>` : ''}
-            ${alertaLink && c.semaforo === 'vermelho' ? `<a class="btn btn-red btn-sm" style="text-decoration:none;" target="_blank" rel="noopener noreferrer" href="${esc(alertaLink)}">Encaminhar Alerta p/ Mim</a>` : ''}
+            ${linkWa ? `<a class="btn btn-primary btn-sm" style="text-decoration:none;" target="_blank" rel="noopener noreferrer" href="${esc(linkWa)}">Responder no WhatsApp</a>` : ''}
+            ${c.semaforo === 'vermelho' ? `<button class="btn btn-red btn-sm" onclick="copiarOrientacaoEmail('${esc(emailOficial)}')">Copiar Orientação (${esc(emailOficial)})</button>` : ''}
             <button class="btn btn-outline btn-sm" onclick="descartarCuradoria('${esc(c.id)}')">Descartar</button>
           </div>
         </div>
       `;
+    }
+
+    function copiarOrientacaoEmail(email) {
+      copiarTexto('Olá! Essa demanda específica exige análise direta do Prof. Dr. Daniel César e não consigo resolvê-la automaticamente por aqui. Por favor, encaminhe sua solicitação detalhada para o e-mail institucional: ' + email);
     }
 
     function renderCuradoria() {
@@ -1211,10 +1374,14 @@
       const msg = document.getElementById('curMsg').value.trim();
       const rascunho = document.getElementById('curRascunho').value.trim();
       if (!nome || !msg) { toast('Informe remetente e demanda.'); return; }
+      const emailOficial = state.config.emailTransbordo || EMAIL_PADRAO_TRANSBORDO;
+      const rascunhoFinal = rascunho || (semaforo === 'vermelho'
+        ? 'Olá! Essa demanda exige análise direta do Prof. Dr. Daniel César. Por favor, encaminhe sua solicitação detalhada para o e-mail: ' + emailOficial
+        : '');
       state.curadoria.unshift({
         id: 'cur-' + Date.now(),
         origem: contato.includes('@') ? 'email' : 'whatsapp',
-        frente, semaforo, remetente: nome, contato, assunto: 'Registro manual', mensagem: msg, rascunho,
+        frente, semaforo, remetente: nome, contato, assunto: 'Registro manual', mensagem: msg, rascunho: rascunhoFinal,
         data: new Date().toISOString().slice(0, 10)
       });
       salvarEstadoCriptografado();
@@ -1283,18 +1450,20 @@
     function adicionarNorma() {
       const titulo = document.getElementById('novaNormaTitulo').value.trim();
       const fonte = document.getElementById('novaNormaFonte').value.trim();
+      const tagsRaw = document.getElementById('novaNormaTags').value.trim();
       const resp = document.getElementById('novaNormaResp').value.trim();
       if (!titulo || !resp) { toast('Preencha título e resposta.'); return; }
+      const tags = tagsRaw ? tagsRaw.split(',').map(s => s.trim().toLowerCase()).filter(Boolean) : [titulo.toLowerCase()];
       state.normasCustom.unshift({
         id: 'norma-' + Date.now(),
         titulo, fonte: fonte || 'Atualização Manual',
-        frente: 'geografia', semaforo: 'verde', tags: [titulo.toLowerCase()],
+        frente: 'geografia', semaforo: 'verde', tags,
         resumo: resp, resposta_whatsapp: resp
       });
       salvarEstadoCriptografado();
-      ['novaNormaTitulo', 'novaNormaFonte', 'novaNormaResp'].forEach(id => { document.getElementById(id).value = ''; });
+      ['novaNormaTitulo', 'novaNormaFonte', 'novaNormaTags', 'novaNormaResp'].forEach(id => { document.getElementById(id).value = ''; });
       renderBase();
-      toast('Normativa adicionada à base!');
+      toast('Normativa salva na base de dados!');
     }
 
     async function sincronizarAppsScript() {
@@ -1331,16 +1500,21 @@
 
     function salvarConfig() {
       if (PUBLIC_MODE) { toast('Desbloqueie o Cofre para salvar configurações pessoais.'); return; }
-      state.config.whatsapp = document.getElementById('cfgWhatsapp').value.trim();
+      state.config.emailTransbordo = document.getElementById('cfgEmailTransbordo').value.trim() || EMAIL_PADRAO_TRANSBORDO;
       state.config.appsScriptUrl = document.getElementById('cfgAppsScriptUrl').value.trim();
       state.config.appsScriptToken = document.getElementById('cfgAppsScriptToken').value.trim();
       salvarEstadoCriptografado();
       renderPromptBot();
+      renderCuradoria();
       toast('Configurações salvas no Cofre AES-256!');
     }
 
     function renderPromptBot() {
-      const meuWa = state.config.whatsapp || '[SEU_WHATSAPP_PESSOAL_COM_55]';
+      const emailOficial = state.config.emailTransbordo || EMAIL_PADRAO_TRANSBORDO;
+      const comandosExtras = state.comandosCustom.length
+        ? '\nCOMANDOS E AVISOS ADICIONAIS DO PROFESSOR:\n' + state.comandosCustom.map((c, i) => (i + 1) + '. ' + c.texto).join('\n')
+        : '';
+
       const promptTexto = [
         'Você é Dâmocles, o Secretário Executivo Virtual do Prof. Dr. Daniel César Menêses de Carvalho (UESPI).',
         'Você atende em um número de WhatsApp dedicado representando as 5 frentes do professor:',
@@ -1359,9 +1533,9 @@
         '1. TRIAGEM INICIAL: Se o remetente não informar de qual frente é, pergunte educadamente o nome e qual das 5 frentes refere-se ao contato.',
         '2. SINAL VERDE (Resposta Automática): Para dúvidas objetivas sobre o Calendário 2027 da UESPI, Quadro de Horários de Geografia 2027.1, Regimento Geral e Resoluções CEPEX/CONSUN, responda imediatamente consultando base_conhecimento.json e citando a resolução.',
         '3. SINAL AMARELO (Curadoria): Para demandas da UAPI, PARFOR, Mestrado, Revista Nexosfera ou pedidos administrativos, colete os dados essenciais, avise que foi registrado para análise e envie rascunho para a fila de curadoria.',
-        '4. SINAL VERMELHO (Transbordo Obrigatório): NUNCA invente respostas. Se não souber ou exigir decisão pessoal, informe que o Prof. Daniel assumirá e envie IMEDIATAMENTE um alerta para o WhatsApp pessoal do professor (' + meuWa + ') com Nome, Frente, Resumo e link wa.me.',
+        '4. SINAL VERMELHO (Quando não puder ajudar): NUNCA invente respostas e NÃO envie alerta para o WhatsApp pessoal do professor. Oriente educadamente o solicitante a encaminhar sua demanda completa (nome, frente/curso e documentos) para o e-mail institucional oficial: ' + emailOficial,
         '5. BLOQUEIO DE AULAS (2027.1): Às terças-feiras (08h-12h e 14h-18h), o professor está em sala de aula (Cartografia e Prática de Pesquisa).'
-      ].join('\n');
+      ].join('\n') + comandosExtras;
       document.getElementById('promptBotBox').textContent = promptTexto;
     }
 
@@ -1387,8 +1561,10 @@
 
     function exportarBaseJSON() {
       const exportObj = JSON.parse(JSON.stringify(KB));
+      exportObj.meta.email_transbordo = state.config.emailTransbordo || EMAIL_PADRAO_TRANSBORDO;
       exportObj.normativas = [...state.normasCustom, ...KB.normativas];
       exportObj.calendario_2027 = [...state.agendaCustom, ...KB.calendario_2027];
+      exportObj.comandos_custom = state.comandosCustom;
       baixarJSON(exportObj, 'base_conhecimento.json');
     }
 
