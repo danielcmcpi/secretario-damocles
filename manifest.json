@@ -1,0 +1,18 @@
+{
+  "name": "Dâmocles — Secretário Executivo (Prof. Daniel César)",
+  "short_name": "Dâmocles",
+  "description": "Dâmocles: Painel PWA de gestão acadêmica, curadoria de e-mails/WhatsApp, agenda 2027 e base normativa da UESPI.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
