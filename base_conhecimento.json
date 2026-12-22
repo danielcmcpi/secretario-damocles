@@ -1,6 +1,6 @@
 {
   "meta": {
-    "versao": "3.0.0-seguro",
+    "versao": "5.0.0-damos-gold",
     "atualizado_em": "2026-12-22",
     "titular": "Prof. Dr. Daniel César Menêses de Carvalho",
     "instituicao": "Universidade Estadual do Piauí (UESPI)",
@@ -40,7 +40,8 @@
     "mensagem_triagem_padrao": "Olá! Sou Dâmocles, secretário virtual do Prof. Daniel César. Para agilizar seu atendimento, informe seu nome completo e qual frente refere-se ao seu contato:\n1) Geografia (Campo Maior)\n2) UAPI\n3) PARFOR\n4) Mestrado (PPGSC)\n5) Revista Nexosfera\nSe puder, já resuma sua dúvida ou demanda.",
     "nome_secretario": "Dâmocles",
     "email_transbordo": "danielcesar@frn.uespi.br",
-    "mensagem_alerta_vermelho": "Olá! Essa demanda específica exige análise direta do Prof. Dr. Daniel César e não consigo resolvê-la automaticamente por aqui. Por favor, encaminhe sua solicitação detalhada (com nome completo, curso/frente e anexos, se houver) para o e-mail institucional: danielcesar@frn.uespi.br."
+    "mensagem_alerta_vermelho": "Olá! Essa demanda específica exige análise direta do Prof. Dr. Daniel César e não consigo resolvê-la automaticamente por aqui. Por favor, encaminhe sua solicitação detalhada (com nome completo, curso/frente e anexos, se houver) para o e-mail institucional: danielcesar@frn.uespi.br.",
+    "nome_app": "Damo's"
   },
   "aulas_fixas_2027_1": [
     {
