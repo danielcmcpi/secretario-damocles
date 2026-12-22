@@ -1,4 +1,4 @@
-const CACHE_NAME = 'damocles-exec-v1';
+const CACHE_NAME = 'damocles-exec-v2-seguro';
 const ASSETS = [
   './',
   './index.html',
