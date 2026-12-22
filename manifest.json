@@ -1,7 +1,7 @@
 {
-  "name": "Damo's — Secretário Executivo",
-  "short_name": "Damo's",
-  "description": "Damo's: Painel PWA elegante com efeito glass, cofre AES-256, lembretes ativos e base normativa UESPI.",
+  "name": "Dâmocles — Secretário Executivo",
+  "short_name": "Dâmocles",
+  "description": "Dâmocles: Painel PWA elegante com efeito glass, cofre AES-256, lembretes ativos e base normativa UESPI.",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#090e1a",

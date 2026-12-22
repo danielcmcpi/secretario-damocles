@@ -1,4 +1,4 @@
-const CACHE_NAME = 'damos-exec-v5-gold-glass';
+const CACHE_NAME = 'damocles-exec-v6-gold-glass';
 const ASSETS = [
   './',
   './index.html',
